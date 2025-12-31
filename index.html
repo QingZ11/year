@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>Hello, 2026 & Bye, 2025 — Be healthy and happy</title>
+  <style>
+    /* Import Alibaba PuHuiTi Font */
+    @font-face{
+      font-family:'AlibabaPuHuiTi';
+      src:url('AlibabaPuHuiTi-3/AlibabaPuHuiTi-3-55-RegularL3/AlibabaPuHuiTi-3-55-RegularL3.woff2') format('woff2'),
+          url('AlibabaPuHuiTi-3/AlibabaPuHuiTi-3-55-RegularL3/AlibabaPuHuiTi-3-55-RegularL3.woff') format('woff');
+      font-weight:normal;
+      font-style:normal;
+    }
+    
+    @font-face{
+      font-family:'AlibabaPuHuiTi-Regular';
+      src:url('AlibabaPuHuiTi-3/AlibabaPuHuiTi-3-55-Regular/AlibabaPuHuiTi-3-55-Regular.woff2') format('woff2'),
+          url('AlibabaPuHuiTi-3/AlibabaPuHuiTi-3-55-Regular/AlibabaPuHuiTi-3-55-Regular.woff') format('woff');
+      font-weight:normal;
+      font-style:normal;
+    }
+    
+    html,body{height:100%;margin:0;overflow:hidden;-webkit-overflow-scrolling:touch}
+    body{background:#3498DB;display:flex;align-items:center;justify-content:center;font-family:system-ui,Segoe UI,Apple SD Gothic Neo;-webkit-tap-highlight-color:transparent}
+
+    /* Stage is the fixed-size artboard; we'll scale it to fit viewport */
+    #stage-wrap{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:auto}
+    #stage{position:absolute;width:3320px;height:1867px;left:0;top:0;transform-origin:0 0;}
+
+    /* each tile is positioned at the coordinate (top-left) and initially hidden via scale(0) */
+    .tile{position:absolute;left:0;top:0;transform-origin:center center;transform:scale(0);transition:transform 3s cubic-bezier(.2,.9,.2,1);cursor:pointer}
+    .tile.visible{transform:scale(1)}
+    .tile:hover{transform:scale(1.12);z-index:999}
+
+    /* simple caption shown on hover */
+    .caption{position:absolute;left:0;top:100%;white-space:nowrap;background:rgba(255,255,255,0.95);color:#1a1a1a;padding:6px 10px;border-radius:6px;font-size:14px;display:none;margin-top:8px}
+    .tile:hover .caption{display:block}
+
+    /* card container */
+    #card{position:absolute;left:0;top:0;opacity:0;transform:scale(0);transform-origin:center center;transition:transform 3s cubic-bezier(.2,.9,.2,1), opacity .3s ease}
+    #card.visible{opacity:1;transform:scale(1)}
+    
+    /* card elements positioned absolutely within card */
+    .card-element{position:absolute;left:0;top:0}
+    
+    /* stars twinkle animation */
+    .card-star{animation:twinkle 2s ease-in-out infinite}
+    .card-star.disappearing{animation:none !important}
+    @keyframes twinkle{
+      0%,100%{opacity:1;transform:scale(1)}
+      50%{opacity:0.3;transform:scale(0.8)}
+    }
+    
+    /* Vortex rotation animation - accelerating */
+    .vortex-spinning{animation:spin-accelerate 2s ease-in}
+    @keyframes spin-accelerate{
+      0%{transform:rotate(0deg)}
+      20%{transform:rotate(720deg)}
+      40%{transform:rotate(1800deg)}
+      60%{transform:rotate(3240deg)}
+      80%{transform:rotate(4680deg)}
+      100%{transform:rotate(5400deg)}
+    }
+    
+    /* Disappear animation */
+    .disappearing{transition:opacity 0.5s ease-out;opacity:0}
+    
+    /* Background darkening */
+    body.darkening{transition:background-color 2.5s ease-out;background:#000}
+    
+    /* name input */
+    #name-input{background:transparent;border:none;outline:none;font-size:18px;font-family:inherit;padding:2px 4px;width:150px;color:#fff;text-align:center}
+    #name-placeholder{position:absolute;font-size:28px;color:rgba(255,255,255,0.6);animation:fade 3.5s ease-in-out infinite;white-space:nowrap;pointer-events:none}
+    @keyframes fade{
+      0%,100%{opacity:0.3}
+      50%{opacity:1}
+    }
+    
+    /* Modal overlay */
+    #modal-overlay{position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:9999}
+    #modal-overlay.show{display:flex}
+    
+    /* Modal content */
+    #modal-content{background:rgba(255,255,255,0.95);padding:40px 60px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.3);text-align:center}
+    #modal-title{font-size:24px;margin-bottom:20px;color:#333}
+    #modal-input{font-size:20px;padding:12px 20px;border:2px solid #3498DB;border-radius:6px;outline:none;width:300px;text-align:center}
+    #modal-input:focus{border-color:#2980B9}
+    #modal-buttons{margin-top:20px;display:flex;gap:15px;justify-content:center}
+    #modal-buttons button{padding:10px 30px;font-size:16px;border:none;border-radius:6px;cursor:pointer;transition:all 0.2s}
+    #modal-confirm{background:#3498DB;color:#fff}
+    #modal-confirm:hover{background:#2980B9}
+    #modal-cancel{background:#95a5a6;color:#fff}
+    #modal-cancel:hover{background:#7f8c8d}
+
+    /* helpful debug: show bounding box when ?debug param present */
+    .debug-bbox{position:absolute;border:1px dashed rgba(255,255,255,.15);pointer-events:none}
+    
+    /* ========== New Year Page Styles ========== */
+    #newyear-page{position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:10000}
+    #newyear-page.active{display:block}
+    
+    #newyear-stage-wrap{position:fixed;left:0;top:0;width:100%;height:100%}
+    #newyear-stage{position:absolute;width:3320px;height:1867px;left:0;top:0;transform-origin:0 0}
+    
+    /* Black overlay that fades out */
+    #black-overlay{position:absolute;left:0;top:0;width:100%;height:100%;background:#000;opacity:1;pointer-events:none;z-index:5}
+    #black-overlay.fadeout{transition:opacity 16s ease-out;opacity:0}
+    
+    /* Intro typing text */
+    #intro-text{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-family:'AlibabaPuHuiTi-Regular',sans-serif;font-size:26px;color:#F6F6F6;text-align:center;line-height:44px;white-space:pre-line;opacity:0;z-index:10}
+    #intro-text.visible{opacity:1}
+    #intro-text.fadeout{transition:opacity 1s ease-out;opacity:0}
+    
+    /* Elements on stage */
+    .ny-element{position:absolute;left:0;top:0;opacity:0}
+    .ny-element.visible{opacity:1}
+    
+    /* Icon animations */
+    .ny-icon{transition:all 0.8s cubic-bezier(.2,.9,.2,1);transform:scale(0);filter:drop-shadow(0 0 0px rgba(255,255,255,0))}
+    .ny-icon.loaded{transform:scale(1);filter:drop-shadow(0 0 20px rgba(255,255,255,0.8))}
+    .ny-icon.twinkle{animation:icon-twinkle 1.2s ease-in-out infinite}
+    @keyframes icon-twinkle{
+      0%,100%{opacity:1}
+      50%{opacity:0.5}
+    }
+    
+    /* Light sweep animation */
+    #light-svg{clip-path:inset(0 100% 0 0);transition:clip-path 4s linear}
+    #light-svg.sweep{clip-path:inset(0 0 0 0)}
+    
+    /* Text on page */
+    .ny-text{font-family:'AlibabaPuHuiTi',sans-serif;color:#F6F6F6;position:absolute;white-space:nowrap}
+    #userId-text{font-size:36px}
+    .blessing-line{font-size:26px}
+    
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+      #intro-text{font-size:20px;line-height:36px;width:90%;left:50%;transform:translate(-50%,-50%)}
+      #userId-text{font-size:28px}
+      .blessing-line{font-size:20px;white-space:normal;max-width:90%}
+    }
+    
+    @media (max-width: 480px) {
+      #intro-text{font-size:18px;line-height:32px}
+      #userId-text{font-size:24px}
+      .blessing-line{font-size:18px}
+    }
+    
+    /* Foot fade in */
+    .ny-foot{transition:opacity 1s ease-in;opacity:0}
+    .ny-foot.visible{opacity:1}
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <div id="stage" aria-hidden="false"></div>
+  </div>
+
+  <script>
+    // Mapping: filename -> [x, y] (raw coordinates provided by you)
+    // Background anchor coordinate is used to translate positions into the stage
+    const coords = {
+      "background": [-838, 726],
+      "1": [-803,2431],"2": [-883,1914],"3": [-763,1496],"4": [-843,963],
+      "5": [-578,564],"6": [-233,671],"7": [405,549],"8": [883,843],
+      "9": [1191,559],"10": [1569,461],"11": [2051,615],"12": [2041,1132],
+      "13": [2047,1616],"14": [2047,2111],"15": [1287,2390],"16": [933,2390],
+      "17": [581,2294],"18": [236,2438],"19": [-267,2459],"20": [-11,2044],
+      "21": [-347,2134],"22": [-347,1894],"23": [-347,1558],"24": [135,1302],
+      "25": [-347,982],"26": [43,982],"27": [1282,982],"28": [1783,1312],
+      "29": [1687,1546],"30": [1283,1472],"31": [1287,2071],"32": [1631,2037],
+      "card": [405,1096]
+    };
+
+    const STAGE_W = 3320, STAGE_H = 1867;
+    const bg = coords.background;
+
+    const stage = document.getElementById('stage');
+
+    // Helper: compute stage-local positions by subtracting background anchor
+    function toStagePos(raw){
+      return { x: raw[0] - bg[0], y: raw[1] - bg[1] };
+    }
+
+    // Caption texts for each tile
+    const captions = {
+      "1": "小红书走向国际，RED 国内外对账",
+      "2": "量子计算纠错突破 =)",
+      "3": "半固态电池汽车量产 @@",
+      "4": "GTA VI 发售 lol",
+      "5": "你过生日啦：生日快乐 ^^",
+      "6": "关税反反复复 ><",
+      "7": "香港大火 T.T",
+      "8": "日本首相换人 …",
+      "9": "流感病毒肆虐 再见大S(._.)",
+      "10": "Windows 10 停止支持 ><",
+      "11": "Artemis II 发射载人飞船绕月球飞行",
+      "12": "6G 标准化工作开始 - -",
+      "13": "印尼发生严重山体滑坡和洪水 T.T",
+      "14": "DeepSeek R1 面世 (⁎⁍̴̛ᴗ⁍̴̛⁎)",
+      "15": "硬盘、内存价格暴涨 ><",
+      "16": "美欧加密货币开始进入传统金融",
+      "17": "南海地震",
+      "18": "数字游民签证收紧 ><",
+      "19": "热辐射伤亡惨重 T.T",
+      "20": "国内侵入式脑机接口临床试验取得突破",
+      "21": "洛杉矶山火 T.T",
+      "22": "海南自由贸易区 ##",
+      "23": "黄金暴涨 50%",
+      "24": "特朗普二次当选总统 @@",
+      "25": "DeepSeek R1 面世",
+      "26": "SWITCH 2 发售 lol",
+      "27": "纳达斯达克系数…",
+      "28": "人形机器人进厂打工",
+      "29": "iPhone 17 发售 …",
+      "30": "请记住，你的健康很重要！",
+      "31": "AI Agents 大爆发 lol",
+      "32": "Google 搜索数据共享 @@"
+    };
+
+    // Create tiles 1..32
+    const tiles = [];
+    for(let i=1;i<=32;i++){
+      const id = String(i);
+      const raw = coords[id];
+      const pos = toStagePos(raw);
+
+      const el = document.createElement('div');
+      el.className = 'tile';
+      el.dataset.id = id;
+      el.style.left = pos.x + 'px';
+      el.style.top = pos.y + 'px';
+
+      const img = document.createElement('img');
+      img.src = 'images-2025/' + id + '.svg';
+      img.alt = 'tile ' + id;
+      img.style.width = '100%';
+      img.style.height = 'auto';
+
+      const caption = document.createElement('div');
+      caption.className = 'caption';
+      caption.textContent = captions[id] || 'Tile ' + id;
+
+      el.appendChild(img);
+      el.appendChild(caption);
+      stage.appendChild(el);
+      tiles.push(el);
+    }
+
+    // Create card with all elements
+    const cardRawPos = coords.card; // [405, 1096]
+    const cardStagePos = toStagePos(cardRawPos);
+    
+    const cardEl = document.createElement('div');
+    cardEl.id = 'card';
+    cardEl.style.left = cardStagePos.x + 'px';
+    cardEl.style.top = cardStagePos.y + 'px';
+    cardEl.style.width = '786px';  // background-w.svg width
+    cardEl.style.height = '1110px'; // background-w.svg height
+    
+    // Helper to position element - converts raw coords to stage coords, then makes relative to card
+    function positionCardElement(el, rawX, rawY){
+      const stagePos = toStagePos([rawX, rawY]);
+      el.style.left = (stagePos.x - cardStagePos.x) + 'px';
+      el.style.top = (stagePos.y - cardStagePos.y) + 'px';
+    }
+    
+    // Layer 1: White background (at card position)
+    const bgW = document.createElement('img');
+    bgW.className = 'card-element';
+    bgW.src = 'images-2025/card/background-w.svg';
+    positionCardElement(bgW, 405, 1094);
+    cardEl.appendChild(bgW);
+    
+    // Layer 2: Black background
+    const bgB = document.createElement('img');
+    bgB.className = 'card-element';
+    bgB.src = 'images-2025/card/background-b.svg';
+    positionCardElement(bgB, 444, 1138);
+    cardEl.appendChild(bgB);
+    
+    // Layer 3: Vortex layers (back to front)
+    const vortexElements = {}; // Store references
+    const vortexParts = [
+      {file: '1.svg', x: 542, y: 1216, key: 'vortex'},      // main vortex
+      {file: '1-1.svg', x: 643, y: 1321, key: 'ring1'},    // outer ring
+      {file: '1-2.svg', x: 670, y: 1350, key: 'ring2'},    // inner ring 1
+      {file: '1-3.svg', x: 696, y: 1376, key: 'ring3'},    // inner ring 2
+      {file: '1-4.svg', x: 728, y: 1408, key: 'ring4'},    // innermost ring
+      {file: '1-5.svg', x: 729, y: 1404, key: 'snake'}     // snake
+    ];
+    vortexParts.forEach(part => {
+      const img = document.createElement('img');
+      img.className = 'card-element';
+      img.src = 'images-2025/card/' + part.file;
+      positionCardElement(img, part.x, part.y);
+      cardEl.appendChild(img);
+      vortexElements[part.key] = img;
+    });
+    
+    // Layer 4: Stars with twinkle animation
+    const starElements = []; // Store references
+    const stars = [
+      {file: '2.svg', x: 472, y: 1990, delay: 0},
+      {file: '3.svg', x: 491, y: 1692, delay: 0.2},
+      {file: '4.svg', x: 499, y: 1239, delay: 0.4},
+      {file: '5.svg', x: 1008, y: 1188, delay: 0.6},
+      {file: '6.svg', x: 1081, y: 1372, delay: 0.8},
+      {file: '7.svg', x: 1053, y: 1645, delay: 1.0},
+      {file: '8.svg', x: 977, y: 1882, delay: 1.2},
+      {file: '9.svg', x: 1066, y: 2097, delay: 1.4}
+    ];
+    stars.forEach(star => {
+      const img = document.createElement('img');
+      img.className = 'card-element card-star';
+      img.src = 'images-2025/card/' + star.file;
+      positionCardElement(img, star.x, star.y);
+      img.style.animationDelay = star.delay + 's';
+      cardEl.appendChild(img);
+      starElements.push(img);
+    });
+    
+    // Layer 5: Small circles
+    const circleElements = []; // Store references
+    const circles = [
+      {file: '00.svg', x: 508, y: 2025},
+      {file: '01.svg', x: 491, y: 1431},
+      {file: '02.svg', x: 622, y: 1227},
+      {file: '03.svg', x: 1040, y: 1509},
+      {file: '04.svg', x: 963, y: 1703}
+    ];
+    circles.forEach(circle => {
+      const img = document.createElement('img');
+      img.className = 'card-element';
+      img.src = 'images-2025/card/' + circle.file;
+      positionCardElement(img, circle.x, circle.y);
+      cardEl.appendChild(img);
+      circleElements.push(img);
+    });
+    
+    // Layer 6: Text elements
+    const textElements = {}; // Store references
+    const texts = [
+      {file: '11.svg', x: 638, y: 1762, key: 'bye'},   // BYE
+      {file: '12.svg', x: 608, y: 1880, key: '2025'},   // 2025
+      {file: '13.svg', x: 790, y: 2097, key: 'from'}    // FROM:
+    ];
+    texts.forEach(text => {
+      const img = document.createElement('img');
+      img.className = 'card-element';
+      img.src = 'images-2025/card/' + text.file;
+      positionCardElement(img, text.x, text.y);
+      cardEl.appendChild(img);
+      textElements[text.key] = img;
+    });
+    
+    // Layer 7: Name input area (clicking opens modal)
+    const inputWrapper = document.createElement('div');
+    inputWrapper.className = 'card-element';
+    inputWrapper.style.cursor = 'pointer';
+    inputWrapper.style.padding = '30px 60px';
+    inputWrapper.style.minWidth = '250px';
+    inputWrapper.style.minHeight = '60px';
+    positionCardElement(inputWrapper, 929, 2087);
+    
+    const placeholder = document.createElement('div');
+    placeholder.id = 'name-placeholder';
+    placeholder.textContent = '请输入 ID';
+    placeholder.style.left = '0px';
+    placeholder.style.top = '0px';
+    placeholder.style.pointerEvents = 'none';
+    
+    inputWrapper.appendChild(placeholder);
+    cardEl.appendChild(inputWrapper);
+    
+    // Store user ID
+    let userId = '';
+    
+    // Create modal overlay
+    const modalOverlay = document.createElement('div');
+    modalOverlay.id = 'modal-overlay';
+    
+    const modalContent = document.createElement('div');
+    modalContent.id = 'modal-content';
+    
+    const modalTitle = document.createElement('div');
+    modalTitle.id = 'modal-title';
+    modalTitle.textContent = '请输入你的 ID';
+    
+    const modalInput = document.createElement('input');
+    modalInput.id = 'modal-input';
+    modalInput.type = 'text';
+    modalInput.placeholder = '请输入...';
+    modalInput.setAttribute('maxlength', '30');
+    
+    const modalButtons = document.createElement('div');
+    modalButtons.id = 'modal-buttons';
+    
+    const confirmBtn = document.createElement('button');
+    confirmBtn.id = 'modal-confirm';
+    confirmBtn.textContent = '确认';
+    
+    const cancelBtn = document.createElement('button');
+    cancelBtn.id = 'modal-cancel';
+    cancelBtn.textContent = '取消';
+    
+    modalButtons.appendChild(confirmBtn);
+    modalButtons.appendChild(cancelBtn);
+    
+    modalContent.appendChild(modalTitle);
+    modalContent.appendChild(modalInput);
+    modalContent.appendChild(modalButtons);
+    modalOverlay.appendChild(modalContent);
+    document.body.appendChild(modalOverlay);
+    
+    // Show modal when clicking input area
+    inputWrapper.addEventListener('click', () => {
+      modalOverlay.classList.add('show');
+      setTimeout(() => modalInput.focus(), 100);
+    });
+    
+    // Confirm button
+    confirmBtn.addEventListener('click', () => {
+      userId = modalInput.value.trim();
+      if(userId){
+        userInputId = userId; // Save for new year page
+        placeholder.textContent = userId;
+        placeholder.style.animation = 'none';
+        placeholder.style.opacity = '1';
+        console.log('User ID saved:', userId);
+        modalOverlay.classList.remove('show');
+        
+        // Start the disappearing animation sequence
+        startDisappearingSequence();
+      } else {
+        // Show error hint
+        modalInput.style.borderColor = '#e74c3c';
+        modalInput.placeholder = '请输入 ID';
+        setTimeout(() => {
+          modalInput.style.borderColor = '#3498DB';
+        }, 1000);
+      }
+    });
+    
+    // Disappearing animation sequence
+    function startDisappearingSequence(){
+      // Start background darkening
+      document.body.classList.add('darkening');
+      
+      // Start vortex spinning with acceleration
+      vortexElements.vortex.classList.add('vortex-spinning');
+      
+      let delay = 0;
+      let stepDelay = 100; // Initial delay
+      const acceleration = 0.95; // Each step is 95% of previous (gets faster)
+      
+      // Helper to add delay and accelerate
+      function addDelay(){
+        delay += stepDelay;
+        stepDelay *= acceleration; // Speed up gradually
+      }
+      
+      // 1. Tiles (1-32) disappear
+      for(let i = 0; i < tiles.length; i++){
+        setTimeout(() => {
+          tiles[i].classList.add('disappearing');
+        }, delay);
+        addDelay();
+      }
+      
+      // 2. Card stars (2-9) disappear
+      for(let i = 0; i < starElements.length; i++){
+        setTimeout(() => {
+          starElements[i].classList.add('disappearing');
+        }, delay);
+        addDelay();
+      }
+      
+      // 3. Then: 13.svg → 00 → 01 → 02 → 03 → 04
+      setTimeout(() => textElements.from.classList.add('disappearing'), delay);
+      addDelay();
+      
+      circleElements.forEach((circle) => {
+        setTimeout(() => circle.classList.add('disappearing'), delay);
+        addDelay();
+      });
+      
+      // 4. 11.svg and 12.svg simultaneously
+      setTimeout(() => {
+        textElements.bye.classList.add('disappearing');
+        textElements['2025'].classList.add('disappearing');
+      }, delay);
+      addDelay();
+      
+      // 5. Hide input wrapper
+      setTimeout(() => inputWrapper.classList.add('disappearing'), delay);
+      addDelay();
+      
+      // 6. Vortex rings: 1-1 → 1-2 → 1-3 → 1-4 and 1-5
+      setTimeout(() => vortexElements.ring1.classList.add('disappearing'), delay);
+      addDelay();
+      setTimeout(() => vortexElements.ring2.classList.add('disappearing'), delay);
+      addDelay();
+      setTimeout(() => vortexElements.ring3.classList.add('disappearing'), delay);
+      addDelay();
+      setTimeout(() => {
+        vortexElements.ring4.classList.add('disappearing');
+        vortexElements.snake.classList.add('disappearing');
+      }, delay);
+      addDelay();
+      
+      // 7. Finally, the vortex itself (1.svg)
+      setTimeout(() => {
+        vortexElements.vortex.classList.add('disappearing');
+      }, delay);
+      addDelay();
+      
+      // 8. Hide backgrounds
+      setTimeout(() => {
+        bgB.classList.add('disappearing');
+        bgW.classList.add('disappearing');
+      }, delay);
+      
+      // 9. Start New Year page after everything disappears and background is black
+      setTimeout(() => {
+        startNewYearPage();
+      }, delay + 2500); // Wait for background to fully darken
+    }
+    
+    // Cancel button
+    cancelBtn.addEventListener('click', () => {
+      modalOverlay.classList.remove('show');
+    });
+    
+    // Close on overlay click
+    modalOverlay.addEventListener('click', (e) => {
+      if(e.target === modalOverlay){
+        modalOverlay.classList.remove('show');
+      }
+    });
+    
+    // Enter key to confirm
+    modalInput.addEventListener('keypress', (e) => {
+      if(e.key === 'Enter'){
+        confirmBtn.click();
+      }
+    });
+    
+    // ESC key to cancel
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape' && modalOverlay.classList.contains('show')){
+        modalOverlay.classList.remove('show');
+      }
+    });
+    
+    stage.appendChild(cardEl);
+
+    // Responsive fit: scale stage to viewport while maintaining aspect ratio
+    function fitStage(){
+      const sw = window.innerWidth, sh = window.innerHeight;
+      const scale = Math.min(sw / STAGE_W, sh / STAGE_H);
+      stage.style.transform = `scale(${scale})`;
+      // center stage in viewport
+      const left = (sw - STAGE_W * scale) / 2;
+      const top = (sh - STAGE_H * scale) / 2;
+      stage.style.left = left + 'px';
+      stage.style.top = top + 'px';
+    }
+
+    window.addEventListener('resize', fitStage);
+    fitStage();
+
+    // Batch appearance logic
+    function shuffle(array){
+      for(let i=array.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [array[i],array[j]] = [array[j],array[i]];
+      }
+    }
+
+    // Prepare shuffled tiles indices
+    const indices = tiles.map((t,i)=>i);
+    shuffle(indices);
+
+    const batches = [2,4,8,16];
+    const batchList = [];
+    let cursor = 0;
+    for(const size of batches){
+      batchList.push(indices.slice(cursor, cursor+size));
+      cursor += size;
+    }
+    // remaining
+    if(cursor < indices.length){
+      batchList.push(indices.slice(cursor));
+    }
+
+    // Reveal batches every 1s; each tile animates scale over 3s
+    batchList.forEach((batch, batchIdx) => {
+      setTimeout(()=>{
+        batch.forEach(i => {
+          const t = tiles[i];
+          t.classList.add('visible');
+        });
+      }, batchIdx * 1000);
+    });
+    
+    // Card appears as 6th batch (after all tiles)
+    setTimeout(()=>{
+      cardEl.classList.add('visible');
+    }, batchList.length * 1000);
+
+    // Expose mapping in console in requested format: "svg 图片名： x坐标 y坐标"
+    console.log('Mapping (svg 图片名： x坐标 y坐标) — stage-local positions:');
+    const mappingLines = {};
+    for(const [name, raw] of Object.entries(coords)){
+      if(name === 'background'){
+        mappingLines[name] = `${raw[0]} ${raw[1]}`;
+      } else {
+        const p = toStagePos(raw);
+        mappingLines[name] = `${p.x} ${p.y}`;
+      }
+    }
+    console.table(mappingLines);
+
+    // For development: press ? to toggle debug bounding boxes
+    let debug = false;
+    window.addEventListener('keydown', e=>{
+      if(e.key === '?'){
+        debug = !debug;
+        document.querySelectorAll('.debug-bbox').forEach(n=>n.remove());
+        if(debug){
+          tiles.forEach(t=>{
+            const d = document.createElement('div');
+            d.className = 'debug-bbox';
+            d.style.left = t.style.left; d.style.top = t.style.top;
+            d.style.width = '160px'; d.style.height = '160px';
+            stage.appendChild(d);
+          });
+        }
+      }
+    });
+    
+    // ============================================
+    // NEW YEAR 2026 PAGE
+    // ============================================
+    
+    const SPECIAL_USERS = ['doodle', 'huihui', 'jintao', 'mingsir', 'muniao', 'wey', 'xiaoyueyue', 'yayu', 'yetone', 'yihong', 'zhizhen'];
+    
+    // Special Users with custom blessings (case-insensitive matching)
+    const SPECIAL_USER_BLESSINGS = {
+      'yihong': [
+        "按 yihong 的性格，想必 2025 年的快乐是远超不快的；",
+        "祝，2026 的你依旧 beer beer，有更多与你痛快畅饮",
+        "的小伙伴；依旧 code code，分享更多有趣的项目和",
+        "代码；依旧 running running，比某个群友再多 10 公里~~",
+        "愿，嫂夫人和小十一，健康 & 快乐，阖家欢乐；",
+        "2026 年，依旧是和你说“谢谢”的一年 ~(⁎⁍̴̛ᴗ⁍̴̛⁎)"
+      ],
+
+      'mingsir': [
+        "也许 mingsir 觉得很突然，为何我会给你送祝福 😂",
+        "自然是谢谢你 2025 年对我的“帮助”，谢谢你帮我背书~",
+        "祝，2026 年的 mingsir 拍到更多的美照，嫂夫人依旧美艳、小朋友依旧帅气；",
+        "愿，2026 年的明家健健康康，远离病痛，笑声常驻；",
+        "有料、有趣的书籍，2026 年能被你阅读（2026 年书量会过 2 么？",
+        "闲来无事，能玩更多的游戏、写更多的代码~~"
+      ],
+
+      'xiaoyueyue': [
+        "这好像是你第一次收我的新年贺卡",
+        "是挺突然的，虽让 2025 年的我受了你那么多照料呢：谢谢小月月~",
+        "祝，2026 年的小月月吃到更多美食、看到更多美景、心情更美丽",
+        "愿，2026 年的小月月能找到完美的公司（我还是希望见到小月月发光发亮的样子；",
+        "有时候，也许我们事事不如意，但这都是成长的养分（这句话 AI 写的",
+        "钱财多多，可能是最好的祝福了。2026 年快乐~ 阿月请继续散发你魅力哟~"
+      ],
+
+      'doodle': [
+        "“谢谢”，这两个字我忘记了是不是和你说过了；",
+        "这是对你说“钱不够可以找我”的回应…说实话，你是第一个也是唯一一个那么说的人；",
+        "祝，2025 年好心的四王能在 2026 年得到好报（拿个好 offer 别在这浪费青春了；",
+        "愿，2026 年的四王少遇到傻逼的事和人，能够开心快乐地度过 365 天；",
+        "有钱、有闲、有事，估计是最好的祝福了。2026 年快乐~",
+        "空闲之余，多多和一颗王玩耍，不只是陪伴，也是治愈苦闷的成年人^^"
+      ],
+
+      'huihui': [
+        "上面这些小图标哦，是我知道你的那些信息汇集成的；",
+        "但是哦，我越找图标，越发现，其实我不怎么关心你 >.<",
+        "希望 2026 年的我，能多多关心慧慧同学，了解你更多的事情；",
+        "自然，我也希望 2026 年的慧慧同学能“主动”地多发发动态，让我窥探窥探 (⁎⁍̴̛ᴗ⁍̴̛⁎)；",
+        "祝，2026 年的慧慧同学天天开心，家人们都健健康康啦~",
+        "愿，2026 年的我们，有机会见面一起喝咖啡、吃薯条（咖啡和薯条很搭哟^^"
+      ],
+
+      'jintao': [
+        "晋涛你老说我“客气”，对于自己感激的人，自然是秉持尊敬之心的 >.<；",
+        "为了拼齐上面的定制星星，我翻了你的朋友圈，你真得厉害，o.o 你上半年做了 14 场演讲哦（也许我数错了，25 是全年的；",
+        "朋友圈的“小可爱”似乎还在昨天，那是我第一次见到还是你女朋友的现任老婆的图片~没想到，现在小朋友都 5 岁了；",
+        "KONG，有晋涛一定很幸福：有员工如此支持，KONG 一定会更强、更大^^；",
+        "祝，2026 年的晋涛加薪，钱财多多、烦心事少少；家里两个小可爱，健康快乐~",
+        "愿，2026 年的我们，有机会见面一起喝咖啡、吃薯条（咖啡和薯条很搭哟^^"
+      ],
+
+      'muniao': [
+        "为了凑上面八颗星星，我翻了你的博客和图床 >.<；",
+        "2025 年你的痕迹，寥寥无几呀。kimi 如此压榨你么？o.o 要好好生活呀~（我还给你了你每个月下一次厨的 12+ 呢",
+        "虽说我常提“单身很好”，但我不是一个人，我家有猫陪我。所以，希望你也能找到陪伴你的人形生物(⁎⁍̴̛ᴗ⁍̴̛⁎)",
+        "祝，2026 年的鹏威开开心心，北京有更多的晴天，让阳光照顾你身心；",
+        "愿，2026 年的你，能实现 200w 的目标，可以想辞职就辞职，想躺平就躺平~",
+        "你要多拍图哦，我看图床上好多人喜欢你的照片~~请为你的粉丝们，多多外出拍摄 lol"
+      ],
+
+      'wey': [
+        "2025 你的思为，想必很忙碌吧。为自己打工和为别人打工，辛苦程度可不一样哦~",
+        "日常在推上见到你又更新了 NowledgeMem，便想你一定没少通宵达旦 >.<；",
+        "健康是一个老生常谈的话题，但我还是要说：思为要注意身体呀，别太拼了 (⁎⁍̴̛ᴗ⁍̴̛⁎)",
+        "祝，2026 年的思为，和袋布开开心心、甜甜蜜蜜，你们照料的小猫咪健健康康 🐱；",
+        "愿，2026 年的你，把 NowledgeMem 做得更好、更强，让更多人的世界被 AI 记住~",
+        "一定要好好照顾自己，好好吃饭、多多休息，少少烦恼 ^^"
+      ],
+
+      'yayu': [
+        "我在凑小星星图的时候，翻了你的朋友圈和小星球~",
+        "发现，o.o 原来你的星球是今年才建的，但更新得好频繁，164 条，真拼 >.<；",
+        "现在再看，大概你一直都很拼吧，就像宇宙飞船里的图标一样——kind，我没见过人坚持那么久做优秀好青年的 (⁎⁍̴̛ᴗ⁍̴̛⁎)",
+        "了解你的内在后，大概你的“粉丝”，姑且称之为粉丝吧，会更加拥戴他 / 她的羽哥吧^^",
+        "祝，2026 年的羽毛熊，一家子开开心心、健健康康、快快乐乐、和和美美、甜甜蜜蜜 🐱🐶❤️；",
+        "愿，2026 年的你，去更多的地方，看更多的风景，遇到更多有意思的人~",
+      ],
+
+      'yetone': [
+        "说实话，我们俩并不是很熟，大概是彼此看个 ID：哦，好像认识的关系 >.<",
+        "但，我很喜欢推上的 yetone，有着年轻人的锐气和才气，像是艺术和工程的完美结合；",
+        "我也很喜欢看你和别人“掐架”，或者说理性讨论，那是思想的火花 (⁎⁍̴̛ᴗ⁍̴̛⁎)",
+        "谈不上粉丝，因为我不上缴什么。只是觉得你的存在，会觉得这个世界美好了一分；^^",
+        "因为你会发声、会创造，因此世界会更好，你也让我见证了优秀的青年人是怎样的（虽然这个年轻人的肠胃似乎和杭州不合…；",
+        "祝，2026 年的 alma 让更多人感受 AI 的活力；yetone 一家子（yetone 和女朋友和小猫咪）健康、快乐~",
+      ],
+
+      'zhizhen': [
+        "为了拼这个定制星星，我偷偷翻了你的朋友圈 >.< 一张图都没有，但我还是感受到一丝丝的甜蜜；",
+        "我喜欢看我的朋友们幸福的模样，谢谢你满足了我的心愿。和你的女朋友甜甜蜜蜜下去哟~；",
+        "如果可以的话，o.o 我想参加你们的婚礼。不过我不会随礼金，但是会带结婚礼物 (⁎⁍̴̛ᴗ⁍̴̛⁎)",
+        "虽然，我们不怎么常联系，记住 2025 年你在清蒸的感谢名单上：谢谢你，点亮了我 2025 年的某些日子^^",
+        "祝，2026 年的之真开开心心，快快乐乐，健健康康，收入多多，烦恼少少；",
+        "愿，2026 年的之真，遇到更多美景、美事，心想事成~",
+      ]
+    };
+    
+    // P+ Users with custom blessings (case-insensitive matching)
+    const P_PLUS_BLESSINGS = {
+      'laura': [
+        "丁哥，去年的你和我说“我们俩相处得更好了”，我好开心(⁎⁍̴̛ᴗ⁍̴̛⁎)",
+        "今年虽然我懒了，不爱出门，但 2026 年我一定会多多造访你家的~",
+        "小奶仔（小诞宝）不知道有没有新的小名，希望他在幼儿园每天都能开开心心 🥰",
+        "祝，2026 年的丁哥事事顺利，烦恼少少 & 快乐多多，健健康康，我们一起恰烧烤~",
+        "愿，2026 年的丁哥有着自己的事业，蒸蒸日上，财源滚滚来~",
+      ],
+      'laoshubaobao': [
+        "疏于问候，实在抱歉；",
+        "不知你在东京过得如何？想必一定 大丈夫です",
+        "毕竟，老鼠宝宝在我这，还是很厉害的存在 (⁎⁍̴̛ᴗ⁍̴̛⁎)",
+        "祝，2026 年的老鼠宝宝开开心心，天天有太阳照料，日日有美食相伴~",
+        "愿，2026 年的老鼠宝宝遇见更多的美景、美事，生活充实而有趣 ^^"
+      ],
+      'gray': [
+        "2025 年，最开心的事情之一，大概就是认识了你吧 (⁎⁍̴̛ᴗ⁍̴̛⁎)",
+        "yihong 说你人很好，就是有点 i… i 么？o.o 会用“阴暗爬行”来形容自己的人，一定是个内心温暖，日语来说很 優しい 的人；",
+        "毕竟，认识不久。我也没有好好扒你的上网痕迹，所以八颗小星星的图标我很难凑齐（希望明年可以，2025 年就委屈你用下通用款吧 >.<；",
+        "祝，2026 年的 gray、graymon、tma_ports_utilized_3m 🌞 开开心心，宅家和外出都有太阳照料（你的名字好长，sk_sk_common.skc_cookie.counter 那个 ID 我网站挂了 copy 不到了…",
+        "愿，2026 年的你，健健康康、快快乐乐（没有重复，快乐和开心是双倍祝福^^"
+      ]
+    };
+    
+    // ID Aliases - map multiple IDs to same resource
+    const ID_ALIASES = {
+      // Special user aliases
+      'yihong0618': 'yihong',
+      '伊洪': 'yihong',
+      'frostming': 'mingsir',
+      'wuyue': 'xiaoyueyue',
+      '吴月': 'xiaoyueyue',
+      '阿月': 'xiaoyueyue',
+      '周慧': 'huihui',
+      '四王': 'doodle',
+      '慧慧同学': 'huihui',
+      '晋涛': 'jintao',
+      '张晋涛': 'jintao',
+      '鹏威': 'muniao',
+      '木鸟': 'muniao',
+      'muniao123': 'muniao',
+      'qtmuniao': 'muniao',
+      '古思为': 'wey',
+      '思为': 'wey',
+      '冴羽': 'yayu',
+      '羽毛熊': 'yayu',
+      '何之真': 'zhizhen',
+      '丁燕梅': 'laura',
+      '老鼠宝宝': 'laoshubaobao',
+      'laoshubaby': 'laoshubaobao',
+      'gray': 'gray',
+      'graymon': 'gray',
+      // Can add more aliases here
+    };
+    
+    // Resolve ID to actual resource name (case-insensitive)
+    function resolveId(inputId){
+      const lowerInput = inputId.toLowerCase();
+      
+      // Check aliases first
+      for(const [alias, target] of Object.entries(ID_ALIASES)){
+        if(alias.toLowerCase() === lowerInput){
+          return target;
+        }
+      }
+      
+      // Check special users (case-insensitive)
+      for(const user of SPECIAL_USERS){
+        if(user.toLowerCase() === lowerInput){
+          return user;
+        }
+      }
+      
+      // Check P+ users (case-insensitive)
+      for(const key of Object.keys(P_PLUS_BLESSINGS)){
+        if(key.toLowerCase() === lowerInput){
+          return key; // Return original key to maintain blessing mapping
+        }
+      }
+      
+      return null; // Not found, use default
+    }
+    
+    // New Year page coordinates and config
+    const NY_CONFIG = {
+      canvasSize: {width: 3320, height: 1867},
+      icons: [
+        {id: 0, x: 2656, y: 404}, // Special user only
+        {id: 1, x: 261, y: 328},
+        {id: 2, x: 553, y: 515},
+        {id: 3, x: 1413, y: 423},
+        {id: 4, x: 1333, y: 878},
+        {id: 5, x: 2089, y: 675},
+        {id: 6, x: 2960, y: 303},
+        {id: 7, x: 532.2, y: 103.53}
+      ],
+      // Special users icon-7 override (adjust this coordinate for special users)
+      specialIcon7: {x: 544, y: 103.53}, // Line for special users icon-7 position
+      elements: {
+        bg: {x: -5, y: -1},
+        light: {x: 670.5, y: 242},
+        HAPPY: {x: 836, y: 326},
+        NEW: {x: 1333, y: 604},
+        YEAR: {x: 1843, y: 326},
+        TO: {x: 957, y: 1111}
+      },
+      stars: [
+        {id: 1, x: 70, y: 579},
+        {id: 2, x: 399, y: 933},
+        {id: 3, x: 1040, y: 773},
+        {id: 4, x: 2034, y: 150},
+        {id: 5, x: 2709, y: 680}
+      ],
+      hills: [
+        {id: 1, x: 0, y: 591},
+        {id: 2, x: 714.5, y: 605.93},
+        {id: 3, x: 257, y: 983},
+        {id: 4, x: 1329, y: 887},
+        {id: 5, x: 1851, y: 932},
+        {id: 6, x: 2469, y: 829}
+      ],
+      foots: [
+        {id: 1, x: 16, y: 1490},
+        {id: 2, x: 323, y: 1747},
+        {id: 3, x: 1852, y: 1538},
+        {id: 4, x: 2211, y: 1683},
+        {id: 5, x: 2436, y: 1467},
+        {id: 6, x: 2788, y: 1625},
+        {id: 7, x: 3136, y: 1448}
+      ],
+      text: {
+        userId: {x: 1109, y: 1136},
+        blessing: {x: 959, y: 1316}
+      },
+      blessings: [
+        "也许，你是冲着那个“特殊”来的，来都来了，请收下我这份",
+        "新年的祝福和请求：希望新的一年，我能更多认识你（多更新动态哟~；",
+        "愿，你的 2026 年快乐的时间远超过不快，虽说成年人的快乐是",
+        "奢侈的，但我想聪明的你，一定有办法让自己快乐起来，对么？",
+        "最爱你，关心你是否快乐的人，一定是你本人哟~",
+        "Take care & Be happy, 以及 2026 年的生日快乐 ^^"
+      ]
+    };
+    
+    let userInputId = ''; // Store user input (original case)
+    let resolvedId = ''; // Resolved resource ID
+    
+    function startNewYearPage(){
+      resolvedId = resolveId(userInputId);
+      const isSpecial = resolvedId && SPECIAL_USERS.includes(resolvedId);
+      const isPPlus = resolvedId && P_PLUS_BLESSINGS.hasOwnProperty(resolvedId);
+      
+      // Resource paths
+      const iconPath = isSpecial ? `special/${resolvedId}/` : 'behappy/';
+      const otherResourcePath = 'behappy/'; // Always use behappy for other elements
+      
+      console.log('Starting New Year Page for:', userInputId);
+      console.log('Resolved ID:', resolvedId, '| Special:', isSpecial, '| P+:', isPPlus);
+      console.log('Icon path:', iconPath, '| Other resources:', otherResourcePath);
+      
+      // Show new year page
+      const nyPage = document.getElementById('newyear-page');
+      const nyStage = document.getElementById('newyear-stage');
+      const introText = document.getElementById('intro-text');
+      const blackOverlay = document.getElementById('black-overlay');
+      
+      nyPage.classList.add('active');
+      
+      // Fit stage to viewport
+      fitNewYearStage();
+      window.addEventListener('resize', fitNewYearStage);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(fitNewYearStage, 100); // Delay for orientation change completion
+      });
+      
+      // Build the stage elements
+      buildNewYearStage(nyStage, iconPath, otherResourcePath, isSpecial, isPPlus);
+      
+      // Start animation sequence
+      setTimeout(() => {
+        showIntroTyping(introText, userInputId, isSpecial, resolvedId, isPPlus);
+      }, 1000);
+    }
+    
+    function fitNewYearStage(){
+      const stage = document.getElementById('newyear-stage');
+      const sw = window.innerWidth, sh = window.innerHeight;
+      const stageW = NY_CONFIG.canvasSize.width, stageH = NY_CONFIG.canvasSize.height;
+      
+      // Calculate scale to fit viewport
+      const scale = Math.min(sw/stageW, sh/stageH);
+      
+      // Apply minimum scale for very small screens (prevent elements becoming too tiny)
+      const minScale = 0.15; // Minimum 15% of original size
+      const finalScale = Math.max(scale, minScale);
+      
+      // Center the stage
+      const offsetX = (sw - stageW * finalScale) / 2;
+      const offsetY = (sh - stageH * finalScale) / 2;
+      
+      stage.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${finalScale})`;
+    }
+    
+    function buildNewYearStage(stage, iconPath, otherResourcePath, isSpecial, isPPlus){
+      // Clear stage
+      stage.innerHTML = '';
+      
+      // Background - cover entire stage
+      const bg = document.createElement('img');
+      bg.className = 'ny-element ny-bg';
+      bg.src = `${otherResourcePath}bg.svg`;
+      bg.style.position = 'absolute';
+      bg.style.left = '0';
+      bg.style.top = '0';
+      bg.style.width = '100%';
+      bg.style.height = '100%';
+      bg.style.objectFit = 'cover';
+      bg.style.opacity = '0'; // Initially hidden
+      bg.style.zIndex = '0';
+      stage.appendChild(bg);
+      
+      // Hills - responsive positioning
+      NY_CONFIG.hills.forEach(hill => {
+        const el = createNYElement(`hill-${hill.id}`, otherResourcePath, hill);
+        el.style.opacity = '0'; // Initially hidden
+        el.style.zIndex = (10 - hill.id); // hill-1: z-index 9, hill-6: z-index 4
+        el.style.maxWidth = '100%';
+        el.style.height = 'auto';
+        el.classList.add('ny-decorative'); // Mark as decorative element
+        stage.appendChild(el);
+      });
+      
+      // Stars
+      NY_CONFIG.stars.forEach(star => {
+        const el = createNYElement(`star-${star.id}`, otherResourcePath, star);
+        el.style.opacity = '0'; // Initially hidden
+        el.style.zIndex = '10';
+        el.classList.add('ny-decorative'); // Mark as decorative element
+        stage.appendChild(el);
+      });
+      
+      // Text elements (HAPPY, NEW, YEAR) - will appear after light
+      ['HAPPY', 'NEW', 'YEAR'].forEach(name => {
+        const el = createNYElement(name, otherResourcePath, NY_CONFIG.elements[name]);
+        el.style.opacity = '0'; // Initially hidden
+        el.style.zIndex = '11';
+        el.classList.add('ny-text-element'); // Mark as text element
+        el.dataset.textName = name; // Store name for ordering
+        stage.appendChild(el);
+      });
+      
+      // TO element - will appear with decorative elements
+      const toEl = createNYElement('TO', otherResourcePath, NY_CONFIG.elements.TO);
+      toEl.style.opacity = '0'; // Initially hidden
+      toEl.style.zIndex = '100'; // Very high to be on top
+      toEl.classList.add('ny-decorative'); // Mark as decorative
+      stage.appendChild(toEl);
+      
+      // Icons - different sets based on user type
+      // Special users: icon-0 to icon-7 (8 icons)
+      // P+ and normal users: icon-1 to icon-7 (7 icons)
+      NY_CONFIG.icons.forEach(icon => {
+        // Skip icon-0 for non-special users
+        if (icon.id === 0 && !isSpecial) return;
+        
+        // Use special coordinate for icon-7 if user is special
+        let iconPos = icon;
+        if (isSpecial && icon.id === 7) {
+          iconPos = NY_CONFIG.specialIcon7;
+        }
+        
+        const el = createNYElement(`icon-${icon.id}`, iconPath, iconPos);
+        el.classList.add('ny-icon');
+        el.dataset.iconId = icon.id;
+        el.style.zIndex = '50'; // Above decorative elements
+        stage.appendChild(el);
+      });
+      
+      // Light (will sweep in)
+      const light = createNYElement('light', otherResourcePath, NY_CONFIG.elements.light);
+      light.id = 'light-svg';
+      light.style.opacity = '1';
+      light.style.zIndex = '60';
+      stage.appendChild(light);
+      
+      // Foots (will fade in randomly) - above hills but below icons
+      NY_CONFIG.foots.forEach(foot => {
+        const el = createNYElement(`foot-${foot.id}`, otherResourcePath, foot);
+        el.classList.add('ny-foot');
+        el.dataset.footId = foot.id;
+        el.style.zIndex = '15'; // Above hills (4-9), below icons (50)
+        stage.appendChild(el);
+      });
+    }
+    
+    function createNYElement(name, resourcePath, pos){
+      const el = document.createElement('img');
+      el.className = 'ny-element';
+      el.src = `${resourcePath}${name}.svg`;
+      el.style.left = pos.x + 'px';
+      el.style.top = pos.y + 'px';
+      return el;
+    }
+    
+    function showIntroTyping(container, userId, isSpecial, resolvedId, isPPlus){
+      const lines = [
+        userId,
+        '别怕，',
+        '你的 2025 将会点亮你的 2026....'
+      ];
+      
+      let fullText = lines.join('\n');
+      let currentText = '';
+      let charIndex = 0;
+      
+      container.classList.add('visible');
+      container.textContent = '';
+      
+      const typeInterval = setInterval(() => {
+        if(charIndex < fullText.length){
+          currentText += fullText[charIndex];
+          container.textContent = currentText;
+          charIndex++;
+        } else {
+          clearInterval(typeInterval);
+          // Wait 2s then fade out
+          setTimeout(() => {
+            container.classList.add('fadeout');
+            // Wait 2s after fadeout then start main animation
+            setTimeout(() => {
+              startMainAnimation(isSpecial, resolvedId, isPPlus);
+            }, 2000);
+          }, 2000);
+        }
+      }, 150); // 150ms per character
+    }
+    
+    function startMainAnimation(isSpecial, resolvedId, isPPlus){
+      const nyStage = document.getElementById('newyear-stage');
+      const blackOverlay = document.getElementById('black-overlay');
+      const icons = Array.from(nyStage.querySelectorAll('.ny-icon'));
+      
+      // Start background fadeout (16s)
+      blackOverlay.classList.add('fadeout');
+      
+      // Icon loading logic based on user type
+      let iconsToShuffle, iconLast;
+      
+      if(isSpecial){
+        // Special users: shuffle icon-0 to icon-6 (7 icons), then icon-7 last
+        iconsToShuffle = icons.slice(0, 7);
+        iconLast = icons[7];
+      } else {
+        // P+ and normal users: shuffle icon-1 to icon-6 (6 icons), then icon-7 last
+        iconsToShuffle = icons.slice(0, 6);
+        iconLast = icons[6];
+      }
+      
+      // Shuffle the first set of icons
+      const shuffledIcons = iconsToShuffle.sort(() => Math.random() - 0.5);
+      
+      // Load shuffled icons
+      shuffledIcons.forEach((icon, index) => {
+        setTimeout(() => {
+          icon.classList.add('loaded');
+          // Add twinkle after loaded
+          setTimeout(() => {
+            icon.classList.add('twinkle');
+          }, 800);
+        }, index * 1500); // 1.5s per icon
+      });
+      
+      // Load last icon (after all shuffled icons)
+      if(iconLast){
+        setTimeout(() => {
+          iconLast.classList.add('loaded');
+          setTimeout(() => {
+            iconLast.classList.add('twinkle');
+          }, 800);
+        }, iconsToShuffle.length * 1500);
+      }
+      
+      // Calculate total icon loading time
+      const totalIconTime = (iconsToShuffle.length + 1) * 1500; // All icons + last icon
+      
+      // After all icons loaded, sweep in light (4s)
+      setTimeout(() => {
+        const light = document.getElementById('light-svg');
+        light.classList.add('sweep');
+        
+        // After light finishes (4s), show HAPPY, NEW, YEAR in order (left to right)
+        setTimeout(() => {
+          // Show HAPPY, NEW, YEAR in specific order
+          const order = ['HAPPY', 'NEW', 'YEAR'];
+          order.forEach((name, index) => {
+            setTimeout(() => {
+              const el = nyStage.querySelector(`.ny-text-element[data-text-name="${name}"]`);
+              if(el){
+                el.style.transition = 'opacity 1s ease-in';
+                el.style.opacity = '1';
+              }
+            }, index * 800); // 800ms between each word
+          });
+          
+          // After all text appears (2.4s), light up whole page
+          setTimeout(() => {
+            // Show background
+            const bg = nyStage.querySelector('.ny-bg');
+            if(bg){
+              bg.style.transition = 'opacity 1.5s ease-in';
+              bg.style.opacity = '1';
+            }
+            
+            // Show all decorative elements (stars, hills, TO)
+            const decoratives = Array.from(nyStage.querySelectorAll('.ny-decorative'));
+            decoratives.forEach((el, index) => {
+              setTimeout(() => {
+                el.style.transition = 'opacity 1s ease-in';
+                el.style.opacity = '1';
+              }, index * 80);
+            });
+            
+            // Start blessing text after decoratives appear
+            setTimeout(() => {
+              startBlessingText(resolvedId, isPPlus, isSpecial);
+            }, decoratives.length * 80 + 500);
+          }, 2400); // Wait for HAPPY, NEW, YEAR (3 * 800ms)
+        }, 4000);
+      }, totalIconTime); // Dynamic timing based on number of icons
+    }
+    
+    function startBlessingText(resolvedId, isPPlus, isSpecial){
+      const nyStage = document.getElementById('newyear-stage');
+      const foots = Array.from(nyStage.querySelectorAll('.ny-foot'));
+      
+      // Create user ID text element
+      const userIdTextEl = document.createElement('div');
+      userIdTextEl.id = 'userId-text';
+      userIdTextEl.className = 'ny-text';
+      userIdTextEl.style.left = NY_CONFIG.text.userId.x + 'px';
+      userIdTextEl.style.top = NY_CONFIG.text.userId.y + 'px';
+      userIdTextEl.style.zIndex = '200'; // Highest priority
+      nyStage.appendChild(userIdTextEl);
+      
+      // Type user ID
+      typeText(userIdTextEl, userInputId, 150, () => {
+        // After user ID, start blessing lines
+        typeBlessingLines(nyStage, foots, resolvedId, isPPlus, isSpecial);
+      });
+    }
+    
+    function typeBlessingLines(stage, foots, resolvedId, isPPlus, isSpecial){
+      // Priority: Special user blessings > P+ user blessings > Default blessings
+      let lines;
+      if(isSpecial && SPECIAL_USER_BLESSINGS[resolvedId]){
+        lines = SPECIAL_USER_BLESSINGS[resolvedId];
+      } else if(isPPlus && P_PLUS_BLESSINGS[resolvedId]){
+        lines = P_PLUS_BLESSINGS[resolvedId];
+      } else {
+        lines = NY_CONFIG.blessings;
+      }
+      
+      const startX = NY_CONFIG.text.blessing.x;
+      const startY = NY_CONFIG.text.blessing.y;
+      const lineHeight = 64;
+      
+      let currentLine = 0;
+      let footsShown = 0;
+      
+      function typeNextLine(){
+        if(currentLine >= lines.length) return;
+        
+        const lineEl = document.createElement('div');
+        lineEl.className = 'ny-text blessing-line';
+        lineEl.style.left = startX + 'px';
+        lineEl.style.top = (startY + currentLine * lineHeight) + 'px';
+        lineEl.style.zIndex = '200'; // Highest priority, above TO
+        stage.appendChild(lineEl);
+        
+        typeText(lineEl, lines[currentLine], 100, () => {
+          currentLine++;
+          
+          // Show random foot during blessing typing
+          if(footsShown < foots.length){
+            // Find foots that haven't been shown yet
+            const hiddenFoots = foots.filter(f => !f.classList.contains('visible'));
+            if(hiddenFoots.length > 0){
+              const randomFoot = hiddenFoots[Math.floor(Math.random() * hiddenFoots.length)];
+              randomFoot.classList.add('visible');
+              footsShown++;
+            }
+          }
+          
+          if(currentLine < lines.length){
+            setTimeout(typeNextLine, 200); // Small pause between lines
+          } else {
+            // All lines typed, show remaining foots
+            const hiddenFoots = foots.filter(f => !f.classList.contains('visible'));
+            hiddenFoots.forEach((foot, index) => {
+              setTimeout(() => {
+                foot.classList.add('visible');
+              }, index * 300);
+            });
+          }
+        });
+      }
+      
+      typeNextLine();
+    }
+    
+    function typeText(element, text, speed, callback){
+      let index = 0;
+      element.textContent = '';
+      
+      const interval = setInterval(() => {
+        if(index < text.length){
+          element.textContent += text[index];
+          index++;
+        } else {
+          clearInterval(interval);
+          if(callback) callback();
+        }
+      }, speed);
+    }
+
+  </script>
+  
+  <!-- New Year 2026 Page -->
+  <div id="newyear-page">
+    <div id="intro-text"></div>
+    <div id="newyear-stage-wrap">
+      <div id="newyear-stage"></div>
+      <div id="black-overlay"></div>
+    </div>
+  </div>
+  
+</body>
+</html>
